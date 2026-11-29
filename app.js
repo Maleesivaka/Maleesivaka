@@ -94,7 +94,7 @@ function openOfficialSubTab(tabId) {
 }
 
 window.onload = function () {
-  fetchCloudData();
+  if (cloudSyncFailed) syncToCloud(); else fetchCloudData();
   initCandidateRows();
   setInterval(fetchCloudData, 20000);
   setInterval(rotateQuote, 8000);
@@ -163,7 +163,7 @@ function syncToCloud() {
     cloudSyncFailed = true;
     localStorage.setItem('MEELAD_CLOUD_PENDING', 'YES');
     console.error("Cloud save error:", err);
-    alert("Your results are محفوظ locally, but cloud sync failed. Do not clear browser data. Try Save again when the connection is stable.");
+    alert("Your results are saved in this browser, but cloud sync failed. Do not clear browser data. Try Save again when the connection is stable.");
   });
 }
 function saveAllData() { syncToCloud(); }

@@ -17,7 +17,7 @@ function judgeNames(cat, item) {
   var k = progKey(p);
   return festCandidates.filter(function (c) { return c.category === cat && (c.entries || []).indexOf(k) >= 0; })
     .sort(function (a, b) { return String(a.team).localeCompare(String(b.team)) || String(a.name).localeCompare(String(b.name)); })
-    .map(function (c) { return { name: c.name, reg: c.regNo }; });
+    .map(function (c) { return { name: c.name, reg: c.team }; });
 }
 
 function judgeHead(cat, item, tag) {

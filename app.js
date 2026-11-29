@@ -94,7 +94,14 @@ function openOfficialSubTab(tabId) {
 }
 
 window.onload = function () {
-  if (cloudSyncFailed) syncToCloud(); else fetchCloudData();
+  if (cloudSyncFailed) {
+    /* Never auto-upload possibly stale browser data after an unconfirmed save. */
+    console.warn("A previous cloud save is pending. Automatic upload is paused to protect cloud data.");
+    refreshAll();
+    alert("A previous cloud save has not been confirmed. Automatic upload is paused to protect your results. Please contact the administrator before entering or saving new marks.");
+  } else {
+    fetchCloudData();
+  }
   initCandidateRows();
   setInterval(fetchCloudData, 20000);
   setInterval(rotateQuote, 8000);
@@ -136,34 +143,59 @@ function syncToCloud() {
   localStorage.setItem('MEELAD_RESULTS', JSON.stringify(festResults));
   localStorage.setItem('MEELAD_SCHEDULE', JSON.stringify(festSchedule));
   localStorage.setItem('MEELAD_NOTICES', JSON.stringify(festNotices));
+
   var revision = ++cloudSyncRevision;
-  var payload = JSON.stringify({ programs: festPrograms, candidates: festCandidates, results: festResults, schedule: festSchedule, notices: festNotices, log: festLog });
+  var payload = JSON.stringify({
+    programs: festPrograms,
+    candidates: festCandidates,
+    results: festResults,
+    schedule: festSchedule,
+    notices: festNotices,
+    log: festLog
+  });
+
   cloudSyncPending++;
   cloudSyncFailed = true;
   localStorage.setItem('MEELAD_CLOUD_PENDING', 'YES');
   refreshAll();
 
-  /* Serialize writes so an earlier save cannot finish after and overwrite a later save. */
+  /* Serialize writes so an earlier save cannot finish after a later save. */
   cloudWriteQueue = cloudWriteQueue.then(function () {
     return fetch(CLOUD_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: payload
-    }).then(res => res.json());
+    }).then(function (res) {
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + " from the cloud database.");
+      }
+      return res.json();
+    }).then(function (res) {
+      /* Apps Script may return success:false even when HTTP status is 200. */
+      if (!res || res.success !== true) {
+        throw new Error((res && res.error) || "The cloud database did not confirm the save.");
+      }
+      return res;
+    });
   }).then(function (res) {
     cloudSyncPending = Math.max(0, cloudSyncPending - 1);
     lastSyncAt = Date.now();
+
     if (cloudSyncPending === 0 && revision === cloudSyncRevision) {
       cloudSyncFailed = false;
       localStorage.removeItem('MEELAD_CLOUD_PENDING');
     }
-    alert((res && res.message) || "Synchronized across all devices!");
+
+    alert(res.message || "Database saved and verified successfully.");
   }).catch(function (err) {
     cloudSyncPending = Math.max(0, cloudSyncPending - 1);
     cloudSyncFailed = true;
     localStorage.setItem('MEELAD_CLOUD_PENDING', 'YES');
     console.error("Cloud save error:", err);
-    alert("Your results are saved in this browser, but cloud sync failed. Do not clear browser data. Try Save again when the connection is stable.");
+    alert(
+      "CLOUD SAVE NOT CONFIRMED: " + err.message +
+      "\\n\\nYour browser copy has been retained. Do not clear browser data. Check the database before trying again."
+    );
   });
 }
 function saveAllData() { syncToCloud(); }

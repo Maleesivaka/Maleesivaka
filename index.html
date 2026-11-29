@@ -408,12 +408,24 @@
               <select id="resPublished"><option value="YES">Publish to Live Portal</option><option value="NO">Draft (Hidden)</option></select></div>
           </div>
           <details class="pts-box"><summary>Points settings (rank + grade marks)</summary>
+            <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">Individual item rank points</div>
             <div class="pts-grid">
-              <label>1st<input type="number" id="rbR1" onchange="rbSavePointInputs()"></label><label>2nd<input type="number" id="rbR2" onchange="rbSavePointInputs()"></label><label>3rd<input type="number" id="rbR3" onchange="rbSavePointInputs()"></label>
+              <label>1st · 5<input type="number" id="rbI1" onchange="rbSavePointInputs()"></label><label>2nd · 3<input type="number" id="rbI2" onchange="rbSavePointInputs()"></label><label>3rd · 1<input type="number" id="rbI3" onchange="rbSavePointInputs()"></label>
+            </div>
+            <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">Group item rank points</div>
+            <div class="pts-grid">
+              <label>1st · 10<input type="number" id="rbG1" onchange="rbSavePointInputs()"></label><label>2nd · 7<input type="number" id="rbG2" onchange="rbSavePointInputs()"></label><label>3rd · 4<input type="number" id="rbG3" onchange="rbSavePointInputs()"></label>
+            </div>
+            <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">General item rank points</div>
+            <div class="pts-grid">
+              <label>1st · 15<input type="number" id="rbN1" onchange="rbSavePointInputs()"></label><label>2nd · 10<input type="number" id="rbN2" onchange="rbSavePointInputs()"></label><label>3rd · 5<input type="number" id="rbN3" onchange="rbSavePointInputs()"></label>
+            </div>
+            <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">Grade points (added to rank points)</div>
+            <div class="pts-grid">
               <label>Grade A<input type="number" id="rbGA" onchange="rbSavePointInputs()"></label><label>Grade B<input type="number" id="rbGB" onchange="rbSavePointInputs()"></label><label>Grade C<input type="number" id="rbGC" onchange="rbSavePointInputs()"></label>
             </div>
           </details>
-          <p style="font-size:12px;color:var(--text-muted);margin:8px 0;">Pick the rank (1st, 2nd, 3rd) and a grade for each eligible participant. Everyone eligible can get a grade, even without a rank. Mark = rank points + grade points.</p>
+          <p style="font-size:12px;color:var(--text-muted);margin:8px 0;">Choose a rank and grade for each eligible participant or team. Mark = item-type rank points + grade points. Draft results do not affect any published score totals until announced.</p>
           <div id="resBatchTable" class="table-responsive"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
             <span style="font-size:12.5px;font-weight:600;">Give grade</span>

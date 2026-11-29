@@ -21,6 +21,9 @@ var festNotices = JSON.parse(localStorage.getItem('MEELAD_NOTICES')) || [];
 var festLog = JSON.parse(localStorage.getItem('MEELAD_LOG')) || [];
 var lastSyncAt = 0;
 var cloudLoaded = false, cloudHasNotices = false;
+/* Prevent an older cloud read from replacing results while newer saves are syncing. */
+var cloudSyncRevision = 0, cloudSyncPending = 0, cloudWriteQueue = Promise.resolve();
+var cloudSyncFailed = localStorage.getItem('MEELAD_CLOUD_PENDING') === 'YES';
 
 /* old spelling of team name -> corrected spelling */
 function migrateTeams() {
@@ -99,16 +102,20 @@ window.onload = function () {
 };
 
 function fetchCloudData() {
+  /* Never apply a GET response that started before a save, or while local data is awaiting cloud confirmation. */
+  if (cloudSyncPending > 0 || cloudSyncFailed) return;
+  var requestRevision = cloudSyncRevision;
   fetch(CLOUD_API_URL)
     .then(res => res.json())
     .then(data => {
-      if (data && data.programs) {
-        festPrograms = data.programs || [];
-        festCandidates = data.candidates || [];
-        festResults = data.results || [];
-        if (data.schedule) festSchedule = data.schedule;
-        if (data.notices) { festNotices = data.notices; cloudHasNotices = true; }
-        if (data.log) festLog = data.log;
+      if (requestRevision !== cloudSyncRevision || cloudSyncPending > 0 || cloudSyncFailed) return;
+      if (data && Array.isArray(data.programs)) {
+        festPrograms = data.programs;
+        if (Array.isArray(data.candidates)) festCandidates = data.candidates;
+        if (Array.isArray(data.results)) festResults = data.results;
+        if (Array.isArray(data.schedule)) festSchedule = data.schedule;
+        if (Array.isArray(data.notices)) { festNotices = data.notices; cloudHasNotices = true; }
+        if (Array.isArray(data.log)) festLog = data.log;
         localStorage.setItem('MEELAD_NOTICES', JSON.stringify(festNotices));
         cloudLoaded = true;
         lastSyncAt = Date.now();
@@ -129,18 +136,36 @@ function syncToCloud() {
   localStorage.setItem('MEELAD_RESULTS', JSON.stringify(festResults));
   localStorage.setItem('MEELAD_SCHEDULE', JSON.stringify(festSchedule));
   localStorage.setItem('MEELAD_NOTICES', JSON.stringify(festNotices));
+  var revision = ++cloudSyncRevision;
+  var payload = JSON.stringify({ programs: festPrograms, candidates: festCandidates, results: festResults, schedule: festSchedule, notices: festNotices, log: festLog });
+  cloudSyncPending++;
+  cloudSyncFailed = true;
+  localStorage.setItem('MEELAD_CLOUD_PENDING', 'YES');
   refreshAll();
-  var payload = { programs: festPrograms, candidates: festCandidates, results: festResults, schedule: festSchedule, notices: festNotices, log: festLog };
-  fetch(CLOUD_API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  })
-    .then(res => res.json())
-    .then(res => { lastSyncAt = Date.now(); alert(res.message || "Synchronized across all devices!"); })
-    .catch(err => alert("Saved locally. Background network sync will retry."));
-}
 
+  /* Serialize writes so an earlier save cannot finish after and overwrite a later save. */
+  cloudWriteQueue = cloudWriteQueue.then(function () {
+    return fetch(CLOUD_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payload
+    }).then(res => res.json());
+  }).then(function (res) {
+    cloudSyncPending = Math.max(0, cloudSyncPending - 1);
+    lastSyncAt = Date.now();
+    if (cloudSyncPending === 0 && revision === cloudSyncRevision) {
+      cloudSyncFailed = false;
+      localStorage.removeItem('MEELAD_CLOUD_PENDING');
+    }
+    alert((res && res.message) || "Synchronized across all devices!");
+  }).catch(function (err) {
+    cloudSyncPending = Math.max(0, cloudSyncPending - 1);
+    cloudSyncFailed = true;
+    localStorage.setItem('MEELAD_CLOUD_PENDING', 'YES');
+    console.error("Cloud save error:", err);
+    alert("Your results are محفوظ locally, but cloud sync failed. Do not clear browser data. Try Save again when the connection is stable.");
+  });
+}
 function saveAllData() { syncToCloud(); }
 
 function refreshAll() {

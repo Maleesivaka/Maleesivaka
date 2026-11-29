@@ -1,5 +1,5 @@
-/* KADHARVA — Result entry: choose rank (1st/2nd/3rd) and grade (A/B/C) for every eligible participant.
-   Mark = rank points + grade points (editable in "Points settings"). Defaults: ranks 5/3/1, grades A=5, B=3, C=1 */
+/* KADHARVA — Result entry: choose rank (1st/2nd/3rd) and grade (A/B/C) for every eligible participant or team.
+   Mark = item-type rank points + grade points. Rank and grade values are editable in Points settings. */
 var rbRows = [];
 
 function rbPoints() {

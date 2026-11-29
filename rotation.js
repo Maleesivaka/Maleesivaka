@@ -13,7 +13,7 @@ function rotSlides() {
 
 function rotTotal(team, cat) {
   var t = 0;
-  festResults.forEach(function (r) { if (r.team === team && r.category === cat) t += Number(r.mark || 0); });
+  festResults.forEach(function (r) { if ((r.published === 'YES' || r.published === undefined) && r.team === team && r.category === cat) t += Number(r.mark || 0); });
   return t;
 }
 
@@ -40,7 +40,7 @@ function rotBuild(s) {
   var shown = function (r) { return r.published === 'YES' || r.published === undefined; };
 
   if (cat === 'GENERAL') {
-    var rows = festResults.filter(function (r) { return r.team === team && r.category === 'GENERAL'; });
+    var rows = festResults.filter(function (r) { return shown(r) && r.team === team && r.category === 'GENERAL'; });
     if (rows.length === 0) return out + '<p class="rot-empty">No general / group results for this team yet.</p>';
     return out + '<div class="table-responsive rot-wrap"><table><thead><tr><th>Item</th><th>Mark</th><th>Place</th></tr></thead><tbody>' +
       rows.map(function (r) {
@@ -75,7 +75,7 @@ function rotBuild(s) {
   }).sort(function (a, b) { return b.total - a.total || a.c.name.localeCompare(b.c.name); });
 
   var other = 0;
-  festResults.forEach(function (r) { if (r.team === team && r.category === cat && (!r.regNo || r.regNo === '-')) other += Number(r.mark || 0); });
+  festResults.forEach(function (r) { if (shown(r) && r.team === team && r.category === cat && (!r.regNo || r.regNo === '-')) other += Number(r.mark || 0); });
 
   var html = '<div class="table-responsive rot-wrap"><table class="matrix-table"><thead><tr><th>#</th><th class="sticky-col">Student</th><th>Reg No</th>' +
     progs.map(function (p) { return '<th class="vt" style="width:44px;min-width:0;height:150px;padding:8px 4px;vertical-align:bottom;background:#103F91;color:#EAF2FF;"><div style="writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;max-height:150px;overflow:hidden;font-size:12px;font-weight:700;white-space:nowrap;text-transform:none;">' + p + '</div></th>'; }).join('') + '<th style="background:#185ABD;">Total</th></tr></thead><tbody>';

@@ -1,17 +1,14 @@
 /* KADHARVA welcome intro (independent component).
    Scene 1 walk in · Scene 2 meet · Scene 3 hug · Scene 4 colour explosion · Scene 5 welcome.
    Uses the two original PNG files exactly as supplied (only empty transparent margins are trimmed in memory).
-   Plays once per browser session, can be skipped, and respects "reduce motion". Call kdIntroPlay(true) to replay. */
+   Plays on every full page load, can be skipped, and respects "reduce motion". */
 (function () {
   'use strict';
-  var KEY = 'kdIntroSeen';
   var NAME_IMG = window.FEST_NAME_IMG || 'fest-name.png';
   var SUB_IMG = window.FEST_SUB_IMG || 'campus-arts-fest.png';
   var root = null, timers = [], running = false;
 
   function T(fn, ms) { timers.push(setTimeout(fn, ms)); }
-  function seen() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-  function mark() { try { sessionStorage.setItem(KEY, '1'); } catch (e) { } }
   function trim(f, cb) { if (typeof window.kdTrim === 'function') window.kdTrim(f, cb); else cb(f); }
   function rand(a, b) { return a + Math.random() * (b - a); }
 
@@ -95,14 +92,13 @@
     if (!root) return;
     timers.forEach(clearTimeout); timers = [];
     var r = root; root = null; running = false;
-    mark(); document.documentElement.style.overflow = ''; document.body.style.overflow = '';
+    document.documentElement.style.overflow = ''; document.body.style.overflow = '';
     r.classList.add('kd-out');
     setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 900);
   }
 
   function play(force) {
     if (running) return;
-    if (!force && (seen() || /[?&]intro=0/.test(location.search))) return;
     running = true;
     var pending = 2, a = null, b = null;
     function ready() {

@@ -145,7 +145,13 @@ function saveAllData() { syncToCloud(); }
 
 function refreshAll() {
   migrateTeams();
-  [renderProgramsTable, renderCandidatesTable, renderResultsAdminTable, buildPointTables, filterStudents, refreshCandidateRowsReg, renderStudentProgramMatrix].forEach(function (fn) {
+  [
+    renderProgramsTable, renderCandidatesTable, renderResultsAdminTable,
+    buildPointTables, filterStudents, refreshCandidateRowsReg, renderStudentProgramMatrix,
+    renderAnnounceTab, renderAnalytics, renderToppers, renderAdminToppers,
+    renderPublicResults, renderPosterWinners, renderSettingsInfo
+  ].forEach(function (fn) {
+    if (typeof fn !== 'function') return;
     try { fn(); } catch (err) { console.error('Render error in ' + fn.name + ':', err); }
   });
 }

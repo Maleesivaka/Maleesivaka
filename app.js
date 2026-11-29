@@ -657,6 +657,7 @@ function buildPointTables() {
   categories.forEach(c => { catScores[c] = { "Qurthuba": 0, "Qudsiya": 0, "Qahira": 0 }; });
 
   festResults.forEach(r => {
+    if (!(r.published === 'YES' || r.published === undefined)) return;
     var m = Number(r.mark || 0);
     if (teamScores[r.team] !== undefined) teamScores[r.team] += m;
     if (catScores[r.category] && catScores[r.category][r.team] !== undefined) catScores[r.category][r.team] += m;

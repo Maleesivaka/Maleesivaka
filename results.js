@@ -3,28 +3,47 @@
 var rbRows = [];
 
 function rbPoints() {
-  var d = { r1: 5, r2: 3, r3: 1, A: 5, B: 3, C: 1 }, s = {};
+  var d = {
+    individual1: 5, individual2: 3, individual3: 1,
+    group1: 10, group2: 7, group3: 4,
+    general1: 15, general2: 10, general3: 5,
+    A: 5, B: 3, C: 1
+  }, s = {};
   try { s = JSON.parse(localStorage.getItem('MEELAD_POINTS') || '{}'); } catch (e) { }
   for (var k in d) if (s[k] !== undefined && s[k] !== '') d[k] = Number(s[k]);
   return d;
 }
+function rbPointInputMap() {
+  return [
+    ['rbI1','individual1'],['rbI2','individual2'],['rbI3','individual3'],
+    ['rbG1','group1'],['rbG2','group2'],['rbG3','group3'],
+    ['rbN1','general1'],['rbN2','general2'],['rbN3','general3'],
+    ['rbGA','A'],['rbGB','B'],['rbGC','C']
+  ];
+}
 function rbLoadPointInputs() {
   var p = rbPoints();
-  [['rbR1', 'r1'], ['rbR2', 'r2'], ['rbR3', 'r3'], ['rbGA', 'A'], ['rbGB', 'B'], ['rbGC', 'C']].forEach(function (x) {
+  rbPointInputMap().forEach(function (x) {
     var el = document.getElementById(x[0]); if (el) el.value = p[x[1]];
   });
 }
 function rbSavePointInputs() {
   var o = {};
-  [['rbR1', 'r1'], ['rbR2', 'r2'], ['rbR3', 'r3'], ['rbGA', 'A'], ['rbGB', 'B'], ['rbGC', 'C']].forEach(function (x) {
-    o[x[1]] = Number(document.getElementById(x[0]).value) || 0;
+  rbPointInputMap().forEach(function (x) {
+    var el = document.getElementById(x[0]);
+    if (el) o[x[1]] = Number(el.value) || 0;
   });
   localStorage.setItem('MEELAD_POINTS', JSON.stringify(o));
   rbRecalcAll();
 }
-function rbMark(rank, grade) {
-  var p = rbPoints(), m = 0;
-  if (rank === '1st') m += p.r1; else if (rank === '2nd') m += p.r2; else if (rank === '3rd') m += p.r3;
+function rbProgramType(cat, item) {
+  if (cat === 'GENERAL') return 'general';
+  var prog = festPrograms.filter(function (p) { return p.name === item && p.category === cat; })[0];
+  return prog && String(prog.type || '').toLowerCase() === 'group' ? 'group' : 'individual';
+}
+function rbMark(rank, grade, type) {
+  var p = rbPoints(), m = 0, t = type || 'individual';
+  if (rank === '1st') m += p[t + '1']; else if (rank === '2nd') m += p[t + '2']; else if (rank === '3rd') m += p[t + '3'];
   if (grade === 'A' || grade === 'B' || grade === 'C') m += p[grade];
   return m;
 }
@@ -74,14 +93,14 @@ updateResultCandidateDropdown = function () {
         '<td><b style="color:var(--navy-main);">' + esc(r.regNo) + '</b></td><td>' + esc(r.name) + '</td><td><span class="badge team-badge-' + r.team.toLowerCase() + '">' + r.team + '</span></td>') +
       '<td><select id="rbRank' + i + '" onchange="rbRecalc(' + i + ')" style="margin:0;padding:6px 8px;">' + opts(['-', '1st', '2nd', '3rd'], rank) + '</select></td>' +
       '<td><select id="rbGrade' + i + '" onchange="rbRecalc(' + i + ')" style="margin:0;padding:6px 8px;">' + opts(['-', 'A', 'B', 'C'], grade) + '</select></td>' +
-      '<td id="rbMark' + i + '" style="font-weight:800;color:var(--emerald-main);font-size:16px;">' + rbMark(rank, grade) + '</td></tr>';
+      '<td id="rbMark' + i + '" style="font-weight:800;color:var(--emerald-main);font-size:16px;">' + rbMark(rank, grade, rbProgramType(cat, item)) + '</td></tr>';
   });
   box.innerHTML = h + '</tbody></table>';
 };
 
 function rbRecalc(i) {
   var el = document.getElementById('rbMark' + i);
-  if (el) el.textContent = rbMark(document.getElementById('rbRank' + i).value, document.getElementById('rbGrade' + i).value);
+  if (el) el.textContent = rbMark(document.getElementById('rbRank' + i).value, document.getElementById('rbGrade' + i).value, rbProgramType(document.getElementById('resCategory').value, document.getElementById('resItemSelect').value));
 }
 function rbRecalcAll() { rbRows.forEach(function (r, i) { rbRecalc(i); }); }
 
@@ -122,7 +141,7 @@ function saveResultBatch() {
   out.forEach(function (o, n) {
     festResults.push({
       id: Date.now() + n, regNo: teamMode ? 'TEAM' : o.r.regNo, name: teamMode ? o.r.name + ' (Team)' : o.r.name, team: o.r.team,
-      category: cat, program: item, mark: rbMark(o.rank, o.grade),
+      category: cat, program: item, mark: rbMark(o.rank, o.grade, rbProgramType(cat, item)),
       grade: o.grade === '-' ? '' : o.grade, place: o.rank, published: pub,
       batch: pub === 'YES' ? batchId : '', pubAt: pub === 'YES' ? nowIso : ''
     });

@@ -38,9 +38,11 @@
 .kd-fb { text-align: center; font: 800 4em 'Bangers', 'Poppins', sans-serif; color: #103F91; padding: .3em 0; letter-spacing: .05em; }
 
 /* ---------- arms: short black cartoon arms and rounded white mascot gloves ---------- */
-.kd-arm { position: absolute; width: 4em; height: 1.25em; background: linear-gradient(180deg, #303030, #101010 65%); border: .18em solid #080808; border-radius: 999px; transform-origin: 0 50%; transition: transform .7s cubic-bezier(.3,1.3,.5,1), width .7s ease; }
-.kd-arm .glove { position: absolute; right: -1.7em; top: 50%; width: 2.35em; height: 2.25em; margin-top: -1.12em; border-radius: 48% 48% 45% 45%; background: linear-gradient(145deg, #fff 0%, #fff 72%, #e9eef5 100%); border: .19em solid #111; box-shadow: inset -.12em -.12em .18em rgba(0,0,0,.09); }
-.kd-arm .glove::after { content: ""; position: absolute; left: 24%; right: 20%; top: 28%; height: .12em; border-radius: 99px; background: #aab2bd; box-shadow: 0 .38em 0 #aab2bd, 0 .76em 0 #aab2bd; opacity: .85; }
+.kd-arm { position: absolute; width: 4.15em; height: 1.15em; background: linear-gradient(180deg, #383838 0%, #171717 48%, #080808 100%); border: .17em solid #080808; border-radius: 999px; transform-origin: 0 50%; transition: transform .7s cubic-bezier(.3,1.3,.5,1), width .7s ease; box-shadow: inset 0 .12em .12em rgba(255,255,255,.12); }
+.kd-arm::before { content: ""; position: absolute; width: .72em; height: .72em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #444, #101010 70%); border: .12em solid #080808; right: 1.35em; top: 50%; transform: translateY(-50%); }
+.kd-arm .glove { position: absolute; right: -1.82em; top: 50%; width: 2.45em; height: 2.25em; margin-top: -1.12em; border-radius: 48% 45% 42% 45%; background: linear-gradient(145deg, #fff 0%, #fff 62%, #e4eaf2 100%); border: .19em solid #111; box-shadow: inset -.14em -.12em .18em rgba(0,0,0,.1), 0 .08em .08em rgba(0,0,0,.12); }
+.kd-arm .glove::before { content: ""; position: absolute; left: .28em; top: -.48em; width: .42em; height: .95em; border-radius: 999px; background: linear-gradient(90deg,#e9edf3,#fff 45%,#fff); border: .14em solid #111; box-shadow: .43em -.12em 0 -.02em #fff, .43em -.12em 0 .12em #111, .86em -.03em 0 -.02em #fff, .86em -.03em 0 .12em #111, 1.27em .12em 0 -.02em #fff, 1.27em .12em 0 .12em #111; }
+.kd-arm .glove::after { content: ""; position: absolute; left: .1em; top: .65em; width: .62em; height: .72em; border-radius: 80% 20% 60% 50%; background: linear-gradient(135deg,#fff,#e6ebf2); border: .14em solid #111; transform: rotate(-32deg); }
 .kd-arm .th { display: none; position: absolute; width: .95em; height: 1.35em; left: 50%; top: -1.05em; margin-left: -.48em; background: #fff; border: .18em solid #111; border-radius: 999px; }
 .arm-in  { left: 100%; top: 58%; margin-left: -.5em; z-index: 4; transform: rotate(calc(var(--s) * 84deg)); }
 .arm-out { left: 0; top: 58%; margin-left: .5em; z-index: 0; transform: rotate(calc(var(--s) * 100deg)); }
@@ -59,12 +61,14 @@
 
 /* ---------- legs: short black cartoon limbs and colourful outlined sneakers ---------- */
 .kd-legs { position: relative; z-index: 1; width: 6.4em; height: 3.3em; margin: -.5em auto 0; }
-.leg { position: absolute; top: 0; width: 1.55em; height: 100%; background: linear-gradient(90deg, #080808, #292929 55%, #080808); border: .18em solid #080808; border-radius: 999px; transform-origin: 50% 0; }
-.leg::after { content: ""; position: absolute; left: -.12em; right: -.12em; bottom: -.12em; height: .72em; border: .14em solid #080808; border-radius: .35em .35em .7em .7em; background: linear-gradient(90deg, #fff, #e8edf4); }
+.leg { position: absolute; top: 0; width: 1.48em; height: 100%; background: linear-gradient(90deg, #080808 0%, #292929 42%, #171717 72%, #080808 100%); border: .17em solid #080808; border-radius: 48% 48% 42% 42%; transform-origin: 50% 8%; box-shadow: inset .12em 0 .12em rgba(255,255,255,.1); }
+.leg::before { content: ""; position: absolute; width: 1.05em; height: .92em; left: 50%; top: 48%; transform: translate(-50%,-50%); border-radius: 48%; background: radial-gradient(ellipse at 35% 30%, #333, #111 72%); border: .12em solid #080808; }
+.leg::after { content: ""; position: absolute; left: -.2em; right: -.2em; bottom: -.15em; height: .78em; border: .14em solid #080808; border-radius: .35em .35em .7em .7em; background: linear-gradient(90deg, #fff, #e8edf4 55%, #dce3ed); }
 .leg.l { left: 0; } .leg.r { right: 0; }
-.shoe { position: absolute; z-index: 2; bottom: -1.15em; left: -.72em; width: 3.25em; height: 1.85em; background: linear-gradient(145deg, #ffd84a 0%, var(--sh) 48%, #f06a00 100%); border: .2em solid #101010; border-radius: 1.45em 1.9em .55em .55em;
-  box-shadow: inset 0 -.48em 0 #fff, inset 0 -.68em 0 #111; }
-.shoe::before { content: ""; position: absolute; left: 28%; top: 20%; width: 40%; height: .2em; border-radius: .1em; background: #fff; box-shadow: 0 .38em 0 #fff; }
+.shoe { position: absolute; z-index: 2; bottom: -1.12em; left: -.82em; width: 3.35em; height: 1.82em; background: linear-gradient(155deg, #ffe77a 0%, #ffc02d 28%, var(--sh) 62%, #e95b00 100%); border: .2em solid #101010; border-radius: 1.35em 1.9em .55em .55em; transform-origin: 22% 22%;
+  box-shadow: inset 0 -.42em 0 #fff, inset 0 -.63em 0 #111, inset .12em .1em .12em rgba(255,255,255,.5); }
+.shoe::before { content: ""; position: absolute; left: 28%; top: 19%; width: 43%; height: .2em; border-radius: .1em; background: #fff; box-shadow: 0 .34em 0 #fff, 0 .68em 0 #fff; }
+.shoe::after { content: ""; position: absolute; right: 12%; top: 14%; width: .5em; height: .5em; border-radius: 50%; background: #fff; border: .08em solid #111; }
 .shoe::after { content: ""; position: absolute; right: 12%; top: 16%; width: .48em; height: .48em; border-radius: 50%; background: #fff; border: .08em solid #111; }
 .kd-b .kd-legs { transform: scaleX(-1); }
 /* little motion strokes behind the feet while walking */
@@ -73,17 +77,19 @@
 .kd-walk .kd-legs::before, .kd-walk .kd-legs::after { animation: kdStroke .36s ease-in-out infinite alternate; }
 @keyframes kdStroke { from { opacity: 0; } to { opacity: .85; } }
 
-/* ---------- walking ---------- */
-.kd-walk .kd-bounce { animation: kdBob .36s ease-in-out infinite; }
-.kd-walk .leg.l { animation: kdLeg .36s ease-in-out infinite alternate; }
-.kd-walk .leg.r { animation: kdLeg .36s ease-in-out infinite alternate-reverse; }
-.kd-walk .arm-in  { animation: kdArmIn .36s ease-in-out infinite alternate; }
-.kd-walk .arm-out { animation: kdArmOut .36s ease-in-out infinite alternate; }
-.kd-b .leg.l, .kd-b .kd-bounce { animation-delay: -.18s; }
-@keyframes kdBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-.5em); } }
-@keyframes kdLeg { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-@keyframes kdArmIn  { from { transform: rotate(calc(var(--s) * 66deg)); } to { transform: rotate(calc(var(--s) * 104deg)); } }
-@keyframes kdArmOut { from { transform: rotate(calc(var(--s) * 118deg)); } to { transform: rotate(calc(var(--s) * 84deg)); } }
+/* ---------- natural cartoon walking: alternating stride, lifted toe, soft landing ---------- */
+.kd-walk .kd-bounce { animation: kdBob .56s cubic-bezier(.45,0,.55,1) infinite; }
+.kd-walk .leg.l { animation: kdStepForward .56s cubic-bezier(.4,0,.6,1) infinite; }
+.kd-walk .leg.r { animation: kdStepBack .56s cubic-bezier(.4,0,.6,1) infinite; }
+.kd-walk .arm-in  { animation: kdArmSwingIn .56s ease-in-out infinite; }
+.kd-walk .arm-out { animation: kdArmSwingOut .56s ease-in-out infinite; }
+.kd-b .leg.l, .kd-b .kd-bounce, .kd-b .arm-in { animation-delay: -.28s; }
+.kd-b .leg.r, .kd-b .arm-out { animation-delay: 0s; }
+@keyframes kdBob { 0%,100% { transform: translateY(0); } 22% { transform: translateY(-.18em); } 48% { transform: translateY(-.52em); } 72% { transform: translateY(-.12em); } }
+@keyframes kdStepForward { 0% { transform: rotate(-24deg) translateY(0); } 25% { transform: rotate(-8deg) translateY(-.22em); } 52% { transform: rotate(27deg) translateY(-.48em); } 76% { transform: rotate(9deg) translateY(-.08em); } 100% { transform: rotate(-24deg) translateY(0); } }
+@keyframes kdStepBack { 0% { transform: rotate(27deg) translateY(-.42em); } 25% { transform: rotate(9deg) translateY(-.08em); } 52% { transform: rotate(-24deg) translateY(0); } 76% { transform: rotate(-8deg) translateY(-.2em); } 100% { transform: rotate(27deg) translateY(-.42em); } }
+@keyframes kdArmSwingIn { 0%,100% { transform: rotate(calc(var(--s) * 88deg)); } 50% { transform: rotate(calc(var(--s) * 112deg)); } }
+@keyframes kdArmSwingOut { 0%,100% { transform: rotate(calc(var(--s) * 112deg)); } 50% { transform: rotate(calc(var(--s) * 82deg)); } }
 .kd-squeeze .kd-bounce { animation: kdSq .5s ease-in-out 2; }
 @keyframes kdSq { 0%,100% { transform: none; } 50% { transform: scale(1.025, .965); } }
 .kd-joy .kd-bounce { animation: kdJoy .7s ease-in-out infinite; }
